@@ -1,0 +1,26 @@
+services:
+  postgres:
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  redis:
+    volumes:
+      - redis_data:/data
+  app:
+    container_name: app_production
+    build:
+      context: .
+      target: production
+    environment:
+      - NODE_ENV=production
+    expose:
+      - "3000"
+    restart: always  # Keeps the app running if it crashes due to a syntax error
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+volumes:
+  pgdata:
+  redis_data:
+
