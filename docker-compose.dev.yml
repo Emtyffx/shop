@@ -1,10 +1,27 @@
 services:
   postgres:
     volumes:
-      - ./pgdata:/var/lib/postgresql/data
+      - ../pgdata:/var/lib/postgresql/data
   redis:
     volumes:
-      - ./redis_data:/data
+      - ../redis_data:/data
+  migrations:
+    container_name: migrations_dev
+    build:
+      context: .
+      target: migrations_dev
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - DB_URL=postgres://${DB_USER}:${DB_PASS}@postgres:5432/${DB_TABLE}
+    restart: no
+    develop:
+      watch:
+        - path: ./lib/db/schema.ts
+          action: sync+restart
+          target: /app/lib/db/schema.ts
+
   app:
     container_name: app_development
     build:
@@ -14,10 +31,28 @@ services:
       - "3000:3000"
     environment:
       - NODE_ENV=development
+      - DB_URL=postgres://${DB_USER}:${DB_PASS}@postgres:5432/${DB_TABLE}
+      - REDIS_URL=redis://:${REDIS_PASS}@redis:6379/0
     volumes:
       - .:/app
-      - /app/node_modules
+      - /app/.next
+      - /app/drizzle
     restart: always  
+    # develop:
+    #       watch:
+    #         - path: ./package.json
+    #           action: rebuild
+    #         - path: .
+    #           action: sync
+    #           target: /app
+    #           ignore: 
+    #             - node_modules/
+    #             - package-lock.json  # Add this
+    #             - .next/             # Add this to be safe
+    #             - drizzle/
+    #             - lib/db
+    #             - pgdata/
+    #             - redis_data/
     depends_on:
       postgres:
         condition: service_healthy

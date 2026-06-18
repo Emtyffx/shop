@@ -40,5 +40,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-pgdata
-redis_data
+.pgdata/
+.redis_data/

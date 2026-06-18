@@ -1,3 +1,6 @@
 import { drizzle } from "drizzle-orm/node-postgres";
-
-export const db = drizzle(process.env.DATABASE_URL!);
+import * as schema from "./schema";
+export const db = drizzle(process.env.DB_URL!, {
+  casing: "snake_case",
+  schema,
+});
